@@ -3,6 +3,7 @@ const API_V1 = `${API_URL.replace(/\/$/, "")}/v1`;
 
 let inMemoryAccessToken: string | null = null;
 let onUnauthorizedCallback: (() => void) | null = null;
+let refreshPromise: Promise<boolean> | null = null;
 
 export function setAccessToken(token: string | null) {
   inMemoryAccessToken = token;
@@ -16,22 +17,32 @@ export function setOnUnauthorized(cb: (() => void) | null) {
   onUnauthorizedCallback = cb;
 }
 
-async function tryRefreshToken(): Promise<boolean> {
-  try {
-    const res = await fetch(`${API_V1}/auth/refresh`, {
-      method: "POST",
-      credentials: "include",
-    });
-    if (!res.ok) return false;
-    const json = (await res.json()) as { success: boolean; data?: { accessToken: string } };
-    if (json.success && json.data?.accessToken) {
-      inMemoryAccessToken = json.data.accessToken;
-      return true;
-    }
-    return false;
-  } catch {
-    return false;
+export async function tryRefreshToken(): Promise<boolean> {
+  if (refreshPromise) {
+    return refreshPromise;
   }
+
+  refreshPromise = (async () => {
+    try {
+      const res = await fetch(`${API_V1}/auth/refresh`, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!res.ok) return false;
+      const json = (await res.json()) as { success: boolean; data?: { accessToken: string } };
+      if (json.success && json.data?.accessToken) {
+        inMemoryAccessToken = json.data.accessToken;
+        return true;
+      }
+      return false;
+    } catch {
+      return false;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+
+  return refreshPromise;
 }
 
 export async function apiRequest<T>(

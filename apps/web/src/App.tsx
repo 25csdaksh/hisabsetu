@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { X } from "lucide-react";
 import { AuthScreen, type AuthUser } from "./components/AuthScreen.js";
 import { Layout } from "./components/Layout.js";
-import { apiRequest, setOnUnauthorized } from "./lib/api.js";
+import { apiRequest, setAccessToken, setOnUnauthorized, tryRefreshToken } from "./lib/api.js";
 import { BudgetsPage } from "./pages/BudgetsPage.js";
 import { GroupDetailPage } from "./pages/GroupDetailPage.js";
 import { GroupsPage } from "./pages/GroupsPage.js";
@@ -32,6 +32,9 @@ function ModuleNotice({ title, description }: { title: string; description: stri
 
 export default function App() {
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [authStatus, setAuthStatus] = useState<
+    "INITIALIZING" | "AUTHENTICATED" | "UNAUTHENTICATED"
+  >("INITIALIZING");
   const [refreshKey, setRefreshKey] = useState(0);
   const [modal, setModal] = useState<"income" | "expense" | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -48,8 +51,36 @@ export default function App() {
   const [modalError, setModalError] = useState<string | null>(null);
 
   useEffect(() => {
-    setOnUnauthorized(() => setUser(null));
+    setOnUnauthorized(() => {
+      setUser(null);
+      setAuthStatus("UNAUTHENTICATED");
+    });
     return () => setOnUnauthorized(null);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function restoreSession() {
+      const ok = await tryRefreshToken();
+      if (!ok) {
+        if (!cancelled) setAuthStatus("UNAUTHENTICATED");
+        return;
+      }
+      try {
+        const me = await apiRequest<AuthUser>("/users/me");
+        if (!cancelled) {
+          setUser(me);
+          setAuthStatus("AUTHENTICATED");
+        }
+      } catch {
+        setAccessToken(null);
+        if (!cancelled) setAuthStatus("UNAUTHENTICATED");
+      }
+    }
+    void restoreSession();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -107,6 +138,22 @@ export default function App() {
       setSubmitting(false);
     }
   }
+
+  if (authStatus === "INITIALIZING") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#F8F6F2] text-stone-700">
+        <div className="text-center">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-[#800020] border-t-transparent" />
+          <p className="mt-3 text-sm font-medium">Restoring your HisabSetu session...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const handleAuthenticated = (u: AuthUser) => {
+    setUser(u);
+    setAuthStatus("AUTHENTICATED");
+  };
 
   return (
     <>

@@ -12,7 +12,6 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { PiggyBank, TrendingDown, TrendingUp, Wallet } from "lucide-react";
 import { apiRequest, formatPaise } from "../lib/api.js";
 
 interface WalletSummary {
@@ -77,17 +76,19 @@ export function OverviewPage({ refreshKey }: { refreshKey: number }) {
 
   if (loading) {
     return (
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {[1, 2, 3, 4, 5, 6].map((i) => (
-          <div key={i} className="h-28 animate-pulse rounded-2xl bg-slate-200/70" />
-        ))}
+      <div className="space-y-6">
+        <div className="h-32 animate-pulse rounded-2xl bg-[#E8E5DE]" />
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="h-64 animate-pulse rounded-2xl bg-[#E8E5DE] lg:col-span-2" />
+          <div className="h-64 animate-pulse rounded-2xl bg-[#E8E5DE]" />
+        </div>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700">
+      <div className="rounded-2xl border border-[#9B3048]/30 bg-[#F3E6EA] p-6 text-sm text-[#9B3048]">
         {error}
       </div>
     );
@@ -112,98 +113,76 @@ export function OverviewPage({ refreshKey }: { refreshKey: number }) {
   }));
 
   return (
-    <div className="space-y-6">
-      {/* 6 Financial KPI Cards */}
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <div className="rounded-2xl bg-[#800020] p-6 text-white shadow-sm">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#F3E6EA]">
+    <div className="space-y-8">
+      {/* Typography-Led Financial Summary */}
+      <section className="rounded-2xl border border-[#E8E5DE] bg-[#FFFFFF] p-6 sm:p-8">
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
+          <div className="border-b border-[#E8E5DE] pb-6 lg:col-span-5 lg:border-b-0 lg:border-r lg:pb-0 lg:pr-8">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#B69A62]">
               Current Balance
-            </span>
-            <Wallet className="h-5 w-5 text-[#F3E6EA]" />
+            </p>
+            <p className="tabular-nums mt-2 text-4xl font-bold tracking-tight text-[#263A32]">
+              {formatPaise(summary?.currentBalance ?? 0)}
+            </p>
+            <p className="tabular-nums mt-2 text-xs text-[#242522]/60">
+              Net Savings: {formatPaise(savings)}
+            </p>
           </div>
-          <p className="tabular-nums mt-3 text-3xl font-bold">
-            {formatPaise(summary?.currentBalance ?? 0)}
-          </p>
-        </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Total Income
-            </span>
-            <TrendingUp className="h-5 w-5 text-[#059669]" />
+          <div className="grid grid-cols-2 gap-6 sm:grid-cols-4 lg:col-span-7">
+            <div>
+              <p className="text-xs text-[#242522]/55">Total Income</p>
+              <p className="tabular-nums mt-1 text-lg font-bold text-[#263A32]">
+                {formatPaise(summary?.totalIncome ?? 0)}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-[#242522]/55">Total Expenses</p>
+              <p className="tabular-nums mt-1 text-lg font-bold text-[#9B3048]">
+                {formatPaise(summary?.totalExpenses ?? 0)}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-[#242522]/55">Monthly Spending</p>
+              <p className="tabular-nums mt-1 text-lg font-bold text-[#242522]">
+                {formatPaise(summary?.monthlySpending ?? 0)}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-[#242522]/55">Remaining Budget</p>
+              <p className="tabular-nums mt-1 text-lg font-bold text-[#242522]">
+                {analytics && analytics.monthlyBudget > 0 ? formatPaise(remainingBudget) : "Not Set"}
+              </p>
+            </div>
           </div>
-          <p className="mt-3 text-2xl font-bold text-[#059669]">
-            {formatPaise(summary?.totalIncome ?? 0)}
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Total Expenses
-            </span>
-            <TrendingDown className="h-5 w-5 text-rose-600" />
-          </div>
-          <p className="mt-3 text-2xl font-bold text-rose-600">
-            {formatPaise(summary?.totalExpenses ?? 0)}
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Monthly Spending
-          </span>
-          <p className="mt-3 text-2xl font-bold text-slate-900">
-            {formatPaise(summary?.monthlySpending ?? 0)}
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Remaining Budget
-            </span>
-            <PiggyBank className="h-5 w-5 text-amber-500" />
-          </div>
-          <p className="mt-3 text-2xl font-bold text-slate-900">
-            {analytics && analytics.monthlyBudget > 0 ? formatPaise(remainingBudget) : "Not Set"}
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Net Savings
-          </span>
-          <p className={`mt-3 text-2xl font-bold ${savings >= 0 ? "text-[#059669]" : "text-rose-600"}`}>
-            {formatPaise(savings)}
-          </p>
         </div>
       </section>
 
-      {/* Recharts Visualizations */}
+      {/* Charts */}
       <section className="grid gap-6 lg:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-2">
-          <h2 className="mb-4 text-base font-bold text-slate-900">7-Day Income vs Expense</h2>
+        <div className="rounded-2xl border border-[#E8E5DE] bg-[#FFFFFF] p-6 lg:col-span-2">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-sm font-bold text-[#242522]">7-Day Cashflow</h2>
+            <span className="text-xs text-[#242522]/50">Income vs. Expense (₹)</span>
+          </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={trendData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="date" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#E8E5DE" />
+                <XAxis dataKey="date" tick={{ fontSize: 12, fill: "#242522" }} />
+                <YAxis tick={{ fontSize: 12, fill: "#242522" }} />
                 <Tooltip />
-                <Bar dataKey="Income" fill="#166534" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="Expense" fill="#800020" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Income" fill="#263A32" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="Expense" fill="#9B3048" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
-          <h2 className="mb-4 text-base font-bold text-slate-900">Category Breakdown</h2>
+        <div className="rounded-2xl border border-[#E8E5DE] bg-[#FFFFFF] p-6">
+          <h2 className="mb-4 text-sm font-bold text-[#242522]">Spending by Category</h2>
           {pieData.length === 0 ? (
-            <p className="py-16 text-center text-xs text-slate-500">No expense data yet.</p>
+            <p className="py-16 text-center text-xs text-[#242522]/55">No expense data yet.</p>
           ) : (
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -212,7 +191,7 @@ export function OverviewPage({ refreshKey }: { refreshKey: number }) {
                     data={pieData}
                     dataKey="value"
                     nameKey="name"
-                    innerRadius={50}
+                    innerRadius={52}
                     outerRadius={80}
                     paddingAngle={2}
                   >
@@ -228,32 +207,35 @@ export function OverviewPage({ refreshKey }: { refreshKey: number }) {
         </div>
       </section>
 
-      {/* Recent Transactions */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+      {/* Minimal Recent Transactions */}
+      <section className="rounded-2xl border border-[#E8E5DE] bg-[#FFFFFF] p-6">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-base font-bold text-slate-900">Recent Transactions</h2>
-          <Link to="/app/transactions" className="text-xs font-semibold text-[#800020] hover:underline">
+          <h2 className="text-sm font-bold text-[#242522]">Recent Ledger Entries</h2>
+          <Link
+            to="/app/transactions"
+            className="text-xs font-semibold text-[#9B3048] hover:underline"
+          >
             View All &rarr;
           </Link>
         </div>
         {(summary?.recentTransactions.length ?? 0) === 0 ? (
-          <p className="py-6 text-center text-sm text-slate-500">No recent transactions.</p>
+          <p className="py-6 text-center text-sm text-[#242522]/55">No recent transactions.</p>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-[#E8E5DE]">
             {summary?.recentTransactions.map((tx) => (
-              <div key={tx.id} className="flex items-center justify-between py-3">
+              <div key={tx.id} className="flex items-center justify-between py-3.5">
                 <div>
-                  <p className="text-sm font-medium text-slate-900">
+                  <p className="text-sm font-medium text-[#242522]">
                     {tx.description || tx.source || "Transaction"}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#242522]/55">
                     {tx.category?.name ?? "Uncategorized"} &middot; {tx.paymentMethod} &middot;{" "}
                     {new Date(tx.occurredAt).toLocaleDateString("en-IN")}
                   </p>
                 </div>
                 <span
-                  className={`text-sm font-semibold ${
-                    tx.type === "INCOME" ? "text-[#059669]" : "text-rose-600"
+                  className={`tabular-nums text-sm font-semibold ${
+                    tx.type === "INCOME" ? "text-[#263A32]" : "text-[#9B3048]"
                   }`}
                 >
                   {tx.type === "INCOME" ? "+" : "-"}

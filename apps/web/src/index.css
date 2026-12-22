@@ -1,27 +1,28 @@
 @import "tailwindcss";
 
 :root {
-  --hs-pearl-bg: #F8F6F2;
-  --hs-pearl-surface: #FFFFFF;
-  --hs-stone-border: #DED8D0;
-  --hs-stone-surface: #EAE5DE;
-  --hs-burgundy: #800020;
-  --hs-burgundy-dark: #600018;
-  --hs-burgundy-light: #F3E6EA;
-  --hs-income: #166534;
-  --hs-expense: #991B1B;
+  --hs-ivory: #F7F5F0;
+  --hs-surface: #FFFFFF;
+  --hs-stone: #E8E5DE;
+  --hs-forest: #263A32;
+  --hs-burgundy: #9B3048;
+  --hs-brass: #B69A62;
+  --hs-charcoal: #242522;
 }
 
 body {
-  background-color: var(--hs-pearl-bg);
+  background-color: var(--hs-ivory);
   font-family: "Inter", system-ui, -apple-system, sans-serif;
-  color: #1C1917;
+  color: var(--hs-charcoal);
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  font-family: "Manrope", system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.02em;
 }
 
-.tabular-nums {
+.tabular-nums,
+.font-mono-num {
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }

@@ -361,13 +361,24 @@ export async function deleteTransaction(userId: string, transactionId: string) {
   });
 }
 
+const categoryCache = new Map<string, { data: unknown[]; expiresAt: number }>();
+const CATEGORY_CACHE_TTL_MS = 5 * 60 * 1000;
+
 export async function listCategories(userId: string) {
-  return prisma.expenseCategory.findMany({
+  const cached = categoryCache.get(userId);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.data;
+  }
+
+  const data = await prisma.expenseCategory.findMany({
     where: {
       OR: [{ isSystem: true, userId: null }, { userId }],
     },
     orderBy: [{ type: "asc" }, { name: "asc" }],
   });
+
+  categoryCache.set(userId, { data, expiresAt: Date.now() + CATEGORY_CACHE_TTL_MS });
+  return data;
 }
 
 export async function getAnalyticsSummary(userId: string) {

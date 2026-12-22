@@ -68,7 +68,7 @@ export function AuthScreen({ initialMode = "login", onAuthenticated }: AuthScree
       {/* Left Royal Burgundy Brand Panel */}
       <div className="hidden flex-col justify-between bg-[#421321] p-12 text-white lg:col-span-5 lg:flex">
         <Link to="/">
-          <HisabSetuLogo height={42} />
+          <HisabSetuLogo height={42} variant="light" />
         </Link>
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#D9C18B]">

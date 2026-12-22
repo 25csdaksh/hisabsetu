@@ -57,9 +57,7 @@ export function Layout({ user, title, onLogout, onOpenModal, children }: LayoutP
         }`}
       >
         <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
-          <div className="rounded-lg bg-[#FFFFFF] px-2.5 py-1">
-            <HisabSetuLogo height={30} />
-          </div>
+          <HisabSetuLogo height={34} variant="light" />
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}

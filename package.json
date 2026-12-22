@@ -1,0 +1,40 @@
+{
+  "name": "pocketwise",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PocketWise - Personal finance and shared expense management platform",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "database"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace=@pocketwise/api",
+    "dev:web": "npm run dev --workspace=@pocketwise/web",
+    "dev:mobile": "npm run start --workspace=@pocketwise/mobile",
+    "build": "npm run build --workspace=@pocketwise/constants --workspace=@pocketwise/shared --workspace=@pocketwise/validation --workspace=@pocketwise/calculations && npm run build --workspace=@pocketwise/api --workspace=@pocketwise/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,css}\"",
+    "test": "npm run test --workspaces --if-present",
+    "db:generate": "npm run generate --workspace=@pocketwise/database",
+    "db:migrate": "npm run migrate --workspace=@pocketwise/database",
+    "db:push": "npm run push --workspace=@pocketwise/database",
+    "db:studio": "npm run studio --workspace=@pocketwise/database"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.20.0",
+    "@types/node": "^22.13.4",
+    "eslint": "^9.20.0",
+    "eslint-config-prettier": "^10.0.1",
+    "prettier": "^3.5.1",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.24.0"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  }
+}

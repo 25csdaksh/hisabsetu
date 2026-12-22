@@ -1,0 +1,16 @@
+{
+  "name": "HisabSetu",
+  "short_name": "HisabSetu",
+  "description": "Your Money. Your Hisab. Your Control.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#059669",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

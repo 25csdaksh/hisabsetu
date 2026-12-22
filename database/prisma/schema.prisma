@@ -1,0 +1,462 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+}
+
+enum CategoryType {
+  INCOME
+  EXPENSE
+}
+
+enum SplitType {
+  EQUAL
+  EXACT
+  PERCENTAGE
+  SHARES
+  ITEMIZED
+}
+
+enum GroupRole {
+  ADMIN
+  MEMBER
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+}
+
+enum SettlementStatus {
+  PENDING
+  CONFIRMED
+  DISPUTED
+  CANCELLED
+}
+
+enum NotificationType {
+  EXPENSE_ADDED
+  SETTLEMENT_REQUESTED
+  SETTLEMENT_CONFIRMED
+  GROUP_INVITATION
+  LOW_BALANCE
+  SYSTEM
+}
+
+enum ReportFormat {
+  PDF
+  CSV
+}
+
+enum ReportStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+enum TokenType {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  BANK_TRANSFER
+  CARD
+  OTHER
+}
+
+enum EmailDeliveryStatus {
+  NOT_SENT
+  SENT_TO_PROVIDER
+  DELIVERED
+  FAILED
+  BOUNCED
+}
+
+// ============================================================================
+// USER & PROFILE
+// ============================================================================
+
+model User {
+  id              String    @id @default(auto()) @map("_id") @db.ObjectId
+  email           String    @unique
+  name            String
+  passwordHash    String
+  defaultCurrency String    @default("INR")
+  isActive        Boolean   @default(true)
+  emailVerified   Boolean   @default(false)
+  emailVerifiedAt DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  profile                 UserProfile?
+  wallets                 Wallet[]
+  walletTransactions      WalletTransaction[]
+  expenseCategories       ExpenseCategory[]
+  createdGroups           Group[]                  @relation("GroupCreator")
+  groupMemberships        GroupMember[]
+  sentInvitations         GroupInvitation[]        @relation("InvitationSender")
+  receivedInvitations     GroupInvitation[]        @relation("InvitationRecipient")
+  createdExpenses         GroupExpense[]           @relation("ExpenseCreator")
+  expensePayments         ExpensePayment[]
+  expenseSplits           ExpenseSplit[]
+  settlementsFrom         Settlement[]             @relation("SettlementFrom")
+  settlementsTo           Settlement[]             @relation("SettlementTo")
+  settlementConfirmations SettlementConfirmation[]
+  notifications           Notification[]
+  deviceTokens            DeviceToken[]
+  auditLogs               AuditLog[]
+  reportExports           ReportExport[]
+  refreshSessions         RefreshSession[]
+  verificationTokens      VerificationToken[]
+}
+
+model UserProfile {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String   @unique @db.ObjectId
+  phone         String?
+  avatarUrl     String?
+  timezone      String   @default("Asia/Kolkata")
+  monthlyBudget Int      @default(0) // Stored in paise
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ============================================================================
+// PERSONAL FINANCE: WALLETS, TRANSACTIONS & CATEGORIES
+// ============================================================================
+
+model Wallet {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  name      String
+  balance   Int      @default(0) // Stored in paise (₹100 = 10000)
+  currency  String   @default("INR")
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions WalletTransaction[]
+
+  @@index([userId])
+}
+
+model ExpenseCategory {
+  id        String       @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String?      @db.ObjectId // Null for system default categories
+  name      String
+  type      CategoryType @default(EXPENSE)
+  icon      String?
+  color     String?
+  isSystem  Boolean      @default(false)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  user               User?               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  walletTransactions WalletTransaction[]
+  groupExpenses      GroupExpense[]
+
+  @@unique([userId, name, type])
+  @@index([isSystem, type])
+}
+
+model WalletTransaction {
+  id             String          @id @default(auto()) @map("_id") @db.ObjectId
+  userId         String          @db.ObjectId
+  walletId       String          @db.ObjectId
+  categoryId     String?         @db.ObjectId
+  type           TransactionType
+  amount         Int // Stored in paise (must be > 0)
+  paymentMethod  PaymentMethod   @default(UPI)
+  source         String?
+  description    String?
+  notes          String?
+  idempotencyKey String?         @unique
+  occurredAt     DateTime        @default(now())
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  wallet   Wallet           @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  category ExpenseCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([userId, occurredAt])
+  @@index([walletId])
+  @@index([categoryId])
+}
+
+// ============================================================================
+// GROUPS, MEMBERS & INVITATIONS
+// ============================================================================
+
+model Group {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String?
+  currency    String   @default("INR")
+  createdById String   @db.ObjectId
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy   User              @relation("GroupCreator", fields: [createdById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  members     GroupMember[]
+  invitations GroupInvitation[]
+  expenses    GroupExpense[]
+  settlements Settlement[]
+
+  @@index([createdById])
+}
+
+model GroupMember {
+  id       String    @id @default(auto()) @map("_id") @db.ObjectId
+  groupId  String    @db.ObjectId
+  userId   String    @db.ObjectId
+  role     GroupRole @default(MEMBER)
+  joinedAt DateTime  @default(now())
+
+  group Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, userId])
+  @@index([userId])
+}
+
+model GroupInvitation {
+  id          String           @id @default(auto()) @map("_id") @db.ObjectId
+  groupId     String           @db.ObjectId
+  invitedById String           @db.ObjectId
+  inviteeId   String?          @db.ObjectId
+  email       String
+  token           String              @unique
+  status          InvitationStatus    @default(PENDING)
+  emailStatus     EmailDeliveryStatus @default(NOT_SENT)
+  emailError      String?
+  emailProviderId String?
+  expiresAt       DateTime
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  group     Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  invitedBy User  @relation("InvitationSender", fields: [invitedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  invitee   User? @relation("InvitationRecipient", fields: [inviteeId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([groupId, status])
+  @@index([email])
+  @@index([expiresAt])
+}
+
+// ============================================================================
+// GROUP EXPENSES, MULTI-PAYER & SPLITS
+// ============================================================================
+
+model GroupExpense {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  groupId        String    @db.ObjectId
+  createdById    String    @db.ObjectId
+  categoryId     String?   @db.ObjectId
+  title          String
+  notes          String?
+  totalAmount    Int // Stored in paise (₹300 = 30000)
+  splitType      SplitType @default(EQUAL)
+  idempotencyKey String?   @unique
+  occurredAt     DateTime  @default(now())
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  group     Group            @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  createdBy User             @relation("ExpenseCreator", fields: [createdById], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  category  ExpenseCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  payments  ExpensePayment[]
+  splits    ExpenseSplit[]
+
+  @@index([groupId, occurredAt])
+  @@index([createdById])
+}
+
+model ExpensePayment {
+  id             String @id @default(auto()) @map("_id") @db.ObjectId
+  groupExpenseId String @db.ObjectId
+  userId         String @db.ObjectId
+  amountPaid     Int // Stored in paise
+
+  groupExpense GroupExpense @relation(fields: [groupExpenseId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([groupExpenseId, userId])
+  @@index([userId])
+}
+
+model ExpenseSplit {
+  id             String  @id @default(auto()) @map("_id") @db.ObjectId
+  groupExpenseId String  @db.ObjectId
+  userId         String  @db.ObjectId
+  amountOwed     Int // Stored in paise
+  percentage     Int?
+  shares         Int?
+  itemLabel      String?
+
+  groupExpense GroupExpense @relation(fields: [groupExpenseId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([groupExpenseId])
+  @@index([userId])
+}
+
+// ============================================================================
+// SETTLEMENTS & CONFIRMATIONS
+// ============================================================================
+
+model Settlement {
+  id             String           @id @default(auto()) @map("_id") @db.ObjectId
+  groupId        String           @db.ObjectId
+  fromUserId     String           @db.ObjectId
+  toUserId       String           @db.ObjectId
+  amount         Int // Stored in paise
+  status         SettlementStatus @default(PENDING)
+  idempotencyKey String?          @unique
+  settledAt      DateTime?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  group         Group                    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  fromUser      User                     @relation("SettlementFrom", fields: [fromUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  toUser        User                     @relation("SettlementTo", fields: [toUserId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  confirmations SettlementConfirmation[]
+
+  @@index([groupId, status])
+  @@index([fromUserId])
+  @@index([toUserId])
+}
+
+model SettlementConfirmation {
+  id           String           @id @default(auto()) @map("_id") @db.ObjectId
+  settlementId String           @db.ObjectId
+  userId       String           @db.ObjectId
+  status       SettlementStatus
+  note         String?
+  confirmedAt  DateTime         @default(now())
+
+  settlement Settlement @relation(fields: [settlementId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([settlementId, userId])
+}
+
+// ============================================================================
+// NOTIFICATIONS, DEVICES, AUDIT LOGS & REPORTS
+// ============================================================================
+
+model Notification {
+  id        String           @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String           @db.ObjectId
+  type      NotificationType
+  title     String
+  body      String
+  isRead    Boolean          @default(false)
+  metadata  Json?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+}
+
+model DeviceToken {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  token     String   @unique
+  platform  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model AuditLog {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId     String?  @db.ObjectId
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([entityType, entityId])
+}
+
+model ReportExport {
+  id        String       @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String       @db.ObjectId
+  format    ReportFormat @default(PDF)
+  status    ReportStatus @default(PENDING)
+  fileUrl   String?
+  filters   Json?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+// ============================================================================
+// AUTHENTICATION SESSIONS & TOKENS
+// ============================================================================
+
+model RefreshSession {
+  id             String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId         String    @db.ObjectId
+  familyId       String
+  tokenHash      String    @unique
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  replacedByHash String?
+  ipAddress      String?
+  userAgent      String?
+  createdAt      DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, revokedAt])
+  @@index([familyId])
+}
+
+model VerificationToken {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String    @db.ObjectId
+  type      TokenType
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+}

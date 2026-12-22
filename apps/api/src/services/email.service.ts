@@ -1,7 +1,18 @@
+import nodemailer from "nodemailer";
 import { Resend } from "resend";
 import { env } from "../config/env.js";
 
 const resend = env.RESEND_API_KEY ? new Resend(env.RESEND_API_KEY) : null;
+const gmailTransporter =
+  env.GMAIL_USER && env.GMAIL_APP_PASSWORD
+    ? nodemailer.createTransport({
+        service: "gmail",
+        auth: {
+          user: env.GMAIL_USER,
+          pass: env.GMAIL_APP_PASSWORD,
+        },
+      })
+    : null;
 
 export interface EmailMessage {
   to: string;
@@ -10,10 +21,19 @@ export interface EmailMessage {
 }
 
 export async function sendEmail(message: EmailMessage): Promise<void> {
+  if (gmailTransporter && env.GMAIL_USER) {
+    await gmailTransporter.sendMail({
+      from: `HisabSetu <${env.GMAIL_USER}>`,
+      to: message.to,
+      subject: message.subject,
+      html: message.html,
+    });
+    return;
+  }
+
   if (!resend) {
-    // In development/test without RESEND_API_KEY, skip external network call without logging tokens
     if (env.NODE_ENV === "production") {
-      console.warn("RESEND_API_KEY is not configured; email delivery skipped.");
+      console.warn("No email provider configured; email delivery skipped.");
     }
     return;
   }
@@ -57,10 +77,10 @@ export async function sendGroupInvitationEmail(params: {
   inviteUrl: string;
   expiresAt: Date;
 }): Promise<GroupInvitationEmailResult> {
-  if (!resend) {
+  if (!gmailTransporter && !resend) {
     return {
       status: "NOT_SENT",
-      error: "RESEND_API_KEY is not configured",
+      error: "No email provider configured (set GMAIL_USER/GMAIL_APP_PASSWORD or RESEND_API_KEY)",
     };
   }
 
@@ -106,7 +126,21 @@ export async function sendGroupInvitationEmail(params: {
   `;
 
   try {
-    const response = await resend.emails.send({
+    if (gmailTransporter && env.GMAIL_USER) {
+      const info = await gmailTransporter.sendMail({
+        from: `HisabSetu <${env.GMAIL_USER}>`,
+        to: params.to,
+        subject,
+        html,
+        text,
+      });
+      return {
+        status: "SENT_TO_PROVIDER",
+        providerId: info.messageId,
+      };
+    }
+
+    const response = await resend!.emails.send({
       from: env.EMAIL_FROM,
       to: params.to,
       subject,

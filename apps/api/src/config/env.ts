@@ -15,7 +15,9 @@ const envSchema = z.object({
   JWT_ACCESS_EXPIRES_IN: z.string().default("15m"),
   JWT_REFRESH_EXPIRES_DAYS: z.coerce.number().int().positive().default(7),
   RESEND_API_KEY: z.string().optional(),
-  EMAIL_FROM: z.string().default("PocketWise <noreply@pocketwise.local>"),
+  GMAIL_USER: z.string().optional(),
+  GMAIL_APP_PASSWORD: z.string().optional(),
+  EMAIL_FROM: z.string().default("HisabSetu <noreply@hisabsetu.local>"),
   APP_URL: z.string().default("http://localhost:5173"),
 });
 

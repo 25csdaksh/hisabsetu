@@ -11,6 +11,9 @@ const gmailTransporter =
           user: env.GMAIL_USER,
           pass: env.GMAIL_APP_PASSWORD,
         },
+        connectionTimeout: 8000,
+        greetingTimeout: 8000,
+        socketTimeout: 10000,
       })
     : null;
 

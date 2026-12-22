@@ -2,38 +2,38 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  BarChart3,
   ChevronDown,
   FileSpreadsheet,
   Lock,
   Menu,
+  PiggyBank,
   ShieldCheck,
-  Sparkles,
+  Users,
   Wallet,
   X,
 } from "lucide-react";
 import { HisabSetuLogo } from "../components/HisabSetuLogo.js";
 
-const PRESETS = [
-  { label: "Dinner ₹300", daksh: 200, rahul: 100, meet: 0 },
-  { label: "Cab ₹1,200", daksh: 1200, rahul: 0, meet: 0 },
-  { label: "Villa ₹4,500", daksh: 3000, rahul: 1500, meet: 0 },
-];
-
 const FAQS = [
   {
     q: "Is HisabSetu free to use?",
-    a: "Yes. Create an account, manage your personal wallet, track daily expenses, and split group bills with friends for free.",
+    a: "Yes. You can create an account, manage your personal wallet, track daily expenses, and split group bills with friends for free.",
   },
   {
-    q: "How does multi-payer group splitting work?",
-    a: "Record how much each person paid on a bill. HisabSetu computes each member's share, net balance, and the exact minimum transfers needed to settle.",
+    q: "How does group expense splitting work?",
+    a: "Create a group, invite friends via email or WhatsApp, and log shared expenses. HisabSetu supports equal, exact, percentage, and share-based splits.",
   },
   {
-    q: "Can I track my personal expenses separately from groups?",
-    a: "Yes. Your personal wallet and daily income/expense ledger are completely isolated from shared group expenses.",
+    q: "Can multiple people pay for one group expense?",
+    a: "Yes. Record how much each person paid on a bill and HisabSetu automatically calculates net balances and minimum settlement transfers.",
   },
   {
-    q: "Can I export financial reports?",
+    q: "Can I track my personal expenses separately?",
+    a: "Yes. Your personal wallet and daily income/expense ledger are completely separate from shared group expenses.",
+  },
+  {
+    q: "Can I download financial reports?",
     a: "Yes. Export filtered transactions to CSV or print A4 PDF reports for weekly, monthly, yearly, or custom date ranges.",
   },
 ];
@@ -41,35 +41,30 @@ const FAQS = [
 export function LandingPage({ isAuthenticated }: { isAuthenticated: boolean }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [presetIdx, setPresetIdx] = useState(0);
-
-  const active = PRESETS[presetIdx]!;
-  const total = active.daksh + active.rahul + active.meet;
-  const share = Math.round(total / 3);
-  const dakshNet = active.daksh - share;
-  const rahulNet = active.rahul - share;
-  const meetNet = active.meet - share;
 
   return (
-    <div id="overview" className="min-h-screen scroll-smooth bg-[#F8F7F3] text-[#20201E]">
-      {/* Sticky Navbar */}
-      <header className="sticky top-0 z-40 border-b border-[#E8E5DF] bg-[#F8F7F3]/90 backdrop-blur-md">
+    <div id="overview" className="min-h-screen scroll-smooth bg-[#F7F3ED] text-[#24211F]">
+      {/* Navigation */}
+      <header className="sticky top-0 z-40 border-b border-[#E9E2D8] bg-[#F7F3ED]/95 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
           <Link to="/" className="flex items-center">
-            <HisabSetuLogo height={36} />
+            <HisabSetuLogo height={38} />
           </Link>
 
-          <nav className="hidden items-center gap-8 text-sm font-medium text-[#686963] md:flex">
-            <a href="#simulator" className="transition hover:text-[#20201E]">
-              Live Split Demo
+          <nav className="hidden items-center gap-7 text-sm font-medium text-[#77716B] md:flex">
+            <a href="#overview" className="transition hover:text-[#24211F]">
+              Overview
             </a>
-            <a href="#bento" className="transition hover:text-[#20201E]">
-              Platform
+            <a href="#features" className="transition hover:text-[#24211F]">
+              Features
             </a>
-            <a href="#security" className="transition hover:text-[#20201E]">
+            <a href="#group-splits" className="transition hover:text-[#24211F]">
+              Group Splits
+            </a>
+            <a href="#security" className="transition hover:text-[#24211F]">
               Security
             </a>
-            <a href="#faq" className="transition hover:text-[#20201E]">
+            <a href="#faq" className="transition hover:text-[#24211F]">
               FAQ
             </a>
           </nav>
@@ -78,21 +73,21 @@ export function LandingPage({ isAuthenticated }: { isAuthenticated: boolean }) {
             {isAuthenticated ? (
               <Link
                 to="/app/dashboard"
-                className="rounded-lg bg-[#8F233F] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#731c33]"
+                className="rounded-lg border border-[#B89452]/50 bg-[#681D32] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#421321]"
               >
-                Open Dashboard
+                Dashboard
               </Link>
             ) : (
               <>
                 <Link
                   to="/login"
-                  className="px-3 py-2 text-sm font-medium text-[#20201E] transition hover:text-[#8F233F]"
+                  className="px-3 py-2 text-sm font-medium text-[#24211F] transition hover:text-[#681D32]"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/signup"
-                  className="rounded-lg bg-[#8F233F] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#731c33]"
+                  className="rounded-lg border border-[#B89452]/40 bg-[#681D32] px-4 py-2 text-sm font-semibold text-white transition hover:border-[#D9C18B] hover:bg-[#421321]"
                 >
                   Get Started
                 </Link>
@@ -103,7 +98,7 @@ export function LandingPage({ isAuthenticated }: { isAuthenticated: boolean }) {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="rounded-lg p-2 text-[#20201E] md:hidden"
+            className="rounded-lg p-2 text-[#24211F] md:hidden"
             aria-label="Toggle menu"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -111,13 +106,16 @@ export function LandingPage({ isAuthenticated }: { isAuthenticated: boolean }) {
         </div>
 
         {mobileMenuOpen && (
-          <div className="border-t border-[#E8E5DF] bg-[#FFFFFF] px-4 py-4 md:hidden">
+          <div className="border-t border-[#E9E2D8] bg-[#FFFFFF] px-4 py-4 md:hidden">
             <div className="flex flex-col space-y-3 text-sm font-medium">
-              <a href="#simulator" onClick={() => setMobileMenuOpen(false)}>
-                Live Split Demo
+              <a href="#overview" onClick={() => setMobileMenuOpen(false)}>
+                Overview
               </a>
-              <a href="#bento" onClick={() => setMobileMenuOpen(false)}>
-                Platform
+              <a href="#features" onClick={() => setMobileMenuOpen(false)}>
+                Features
+              </a>
+              <a href="#group-splits" onClick={() => setMobileMenuOpen(false)}>
+                Group Splits
               </a>
               <a href="#security" onClick={() => setMobileMenuOpen(false)}>
                 Security
@@ -128,13 +126,13 @@ export function LandingPage({ isAuthenticated }: { isAuthenticated: boolean }) {
               <div className="flex gap-3 pt-2">
                 <Link
                   to="/login"
-                  className="flex-1 rounded-lg border border-[#E8E5DF] py-2 text-center font-medium"
+                  className="flex-1 rounded-lg border border-[#E9E2D8] py-2 text-center font-medium"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/signup"
-                  className="flex-1 rounded-lg bg-[#8F233F] py-2 text-center font-semibold text-white"
+                  className="flex-1 rounded-lg bg-[#681D32] py-2 text-center font-semibold text-white"
                 >
                   Get Started
                 </Link>
@@ -144,77 +142,102 @@ export function LandingPage({ isAuthenticated }: { isAuthenticated: boolean }) {
         )}
       </header>
 
-      {/* Dark Editorial Hero */}
-      <section className="bg-[#161614] text-[#F8F7F3]">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <div className="grid items-center gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#C6A15B]">
-                <Sparkles className="h-3 w-3" />
-                Your Money. Your Hisab. Your Control.
-              </div>
-              <h1 className="mt-5 text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-[54px]">
-                The calmest way to track every rupee &amp; split every bill.
-              </h1>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-white/70">
-                HisabSetu unifies your personal pocket-money ledger, monthly budgets, and
-                multi-payer group settlements in one precision-engineered workspace.
-              </p>
-              <div className="mt-8 flex flex-wrap items-center gap-4">
-                <Link
-                  to="/signup"
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#8F233F] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#a82b4b]"
-                >
-                  Get Started Free
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-                <a
-                  href="#simulator"
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-6 py-3 text-sm font-medium text-white transition hover:bg-white/10"
-                >
-                  Try Live Split Demo
-                </a>
-              </div>
+      {/* Hero Section */}
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+        <div className="grid items-center gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B89452]">
+              PERSONAL FINANCE, REFINED.
+            </p>
+            <h1 className="font-editorial mt-4 text-4xl font-bold leading-[1.08] text-[#24211F] sm:text-5xl lg:text-[56px]">
+              Every Rupee.
+              <br />
+              Accounted For.
+              <br />
+              Every Moment.
+              <br />
+              In Control.
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#77716B]">
+              Your personal finances and shared expenses, brought together in one beautifully
+              organised place.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <Link
+                to="/signup"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#B89452]/40 bg-[#681D32] px-6 py-3 text-sm font-semibold text-white transition hover:border-[#D9C18B] hover:bg-[#421321]"
+              >
+                Get Started Free
+                <ArrowRight className="h-4 w-4 text-[#D9C18B]" />
+              </Link>
+              <a
+                href="#features"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#E9E2D8] bg-[#FFFFFF] px-6 py-3 text-sm font-semibold text-[#24211F] transition hover:border-[#B89452]"
+              >
+                Explore HisabSetu
+              </a>
             </div>
+          </div>
 
-            {/* Dark Workspace Preview */}
-            <div className="lg:col-span-6">
-              <div className="rounded-2xl border border-white/10 bg-[#20201E] p-6 shadow-2xl">
-                <div className="flex items-center justify-between border-b border-white/10 pb-4">
+          {/* Royal Burgundy Panel + Realistic Dashboard Preview */}
+          <div className="lg:col-span-6">
+            <div className="rounded-2xl bg-[#421321] p-4 shadow-xl sm:p-6">
+              <div className="rounded-xl border border-[#B89452]/30 bg-[#FFFFFF] p-5">
+                <div className="flex items-center justify-between border-b border-[#E9E2D8] pb-3.5">
                   <div>
-                    <p className="text-[11px] uppercase tracking-wider text-white/50">
-                      Illustrative Workspace
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#B89452]">
+                      Illustrative Preview
                     </p>
-                    <p className="tabular-nums mt-1 text-3xl font-bold text-white">₹14,250.00</p>
+                    <p className="tabular-nums mt-0.5 text-2xl font-bold text-[#24211F]">
+                      ₹14,250.00
+                    </p>
                   </div>
-                  <span className="rounded-md bg-[#8F233F]/20 px-2.5 py-1 text-xs font-semibold text-[#F3E6EA]">
-                    INR Ledger
+                  <span className="rounded border border-[#E9E2D8] bg-[#F7F3ED] px-2.5 py-1 text-[11px] font-semibold text-[#681D32]">
+                    Available Balance
                   </span>
                 </div>
-                <div className="mt-5 grid grid-cols-3 gap-3 text-xs">
-                  <div className="rounded-xl bg-white/5 p-3.5">
-                    <p className="text-white/50">Income</p>
-                    <p className="tabular-nums mt-1 text-base font-bold text-emerald-400">
-                      +₹20,000
-                    </p>
+
+                <div className="mt-4 grid grid-cols-3 gap-3 text-xs">
+                  <div className="rounded-lg border border-[#E9E2D8] bg-[#F7F3ED]/60 p-3">
+                    <p className="text-[#77716B]">Total Income</p>
+                    <p className="tabular-nums mt-1 font-bold text-[#166534]">₹20,000</p>
                   </div>
-                  <div className="rounded-xl bg-white/5 p-3.5">
-                    <p className="text-white/50">Expenses</p>
-                    <p className="tabular-nums mt-1 text-base font-bold text-rose-400">-₹5,750</p>
+                  <div className="rounded-lg border border-[#E9E2D8] bg-[#F7F3ED]/60 p-3">
+                    <p className="text-[#77716B]">Total Expenses</p>
+                    <p className="tabular-nums mt-1 font-bold text-[#681D32]">₹5,750</p>
                   </div>
-                  <div className="rounded-xl bg-white/5 p-3.5">
-                    <p className="text-white/50">Group Owed</p>
-                    <p className="tabular-nums mt-1 text-base font-bold text-[#C6A15B]">+₹100</p>
+                  <div className="rounded-lg border border-[#E9E2D8] bg-[#F7F3ED]/60 p-3">
+                    <p className="text-[#77716B]">Monthly Savings</p>
+                    <p className="tabular-nums mt-1 font-bold text-[#24211F]">₹14,250</p>
                   </div>
                 </div>
-                <div className="mt-5 space-y-2 border-t border-white/10 pt-4 text-xs">
-                  <div className="flex justify-between text-white/80">
-                    <span>Pocket Money · Bank Transfer</span>
-                    <span className="tabular-nums text-emerald-400">+₹10,000.00</span>
+
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-lg border border-[#E9E2D8] p-3 text-xs">
+                    <p className="mb-2 font-semibold text-[#24211F]">Recent Transactions</p>
+                    <div className="space-y-1.5">
+                      <div className="flex justify-between">
+                        <span className="text-[#77716B]">Pocket Money</span>
+                        <span className="tabular-nums font-semibold text-[#166534]">+₹10,000</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#77716B]">Dinner Split</span>
+                        <span className="tabular-nums font-semibold text-[#681D32]">-₹300</span>
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex justify-between text-white/80">
-                    <span>Goa Trip · 3-way multi-payer split</span>
-                    <span className="tabular-nums text-rose-400">-₹300.00</span>
+                  <div className="rounded-lg border border-[#E9E2D8] p-3 text-xs">
+                    <p className="mb-2 font-semibold text-[#24211F]">Group Balances</p>
+                    <div className="space-y-1.5">
+                      <div className="flex justify-between">
+                        <span className="text-[#77716B]">Goa Trip</span>
+                        <span className="tabular-nums font-semibold text-[#166534]">+₹100</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#77716B]">Flatmates</span>
+                        <span className="tabular-nums font-semibold text-[#77716B]">Settled</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -223,129 +246,138 @@ export function LandingPage({ isAuthenticated }: { isAuthenticated: boolean }) {
         </div>
       </section>
 
-      {/* Interactive Live Split Simulator */}
-      <section id="simulator" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-[#E8E5DF] bg-[#FFFFFF] p-6 sm:p-10">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E8E5DF] pb-6">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#8F233F]">
-                Interactive Demo
-              </p>
-              <h2 className="mt-1 text-2xl font-bold text-[#20201E]">
-                See how HisabSetu settles multi-payer bills
-              </h2>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {PRESETS.map((p, i) => (
-                <button
-                  key={p.label}
-                  type="button"
-                  onClick={() => setPresetIdx(i)}
-                  className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
-                    presetIdx === i
-                      ? "bg-[#8F233F] text-white"
-                      : "bg-[#F8F7F3] text-[#20201E] hover:bg-[#E8E5DF]"
-                  }`}
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
+      {/* Feature Section */}
+      <section id="features" className="border-y border-[#E9E2D8] bg-[#FFFFFF] py-16">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#B89452]">
+              Capabilities
+            </p>
+            <h2 className="font-editorial mt-2 text-3xl font-bold text-[#24211F] sm:text-4xl">
+              Financial clarity, without the complexity.
+            </h2>
           </div>
 
-          <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-center">
-            <div className="grid gap-4 sm:grid-cols-3 lg:col-span-8">
-              {[
-                { name: "Daksh", paid: active.daksh, net: dakshNet },
-                { name: "Rahul", paid: active.rahul, net: rahulNet },
-                { name: "Meet", paid: active.meet, net: meetNet },
-              ].map((m) => (
-                <div key={m.name} className="rounded-2xl border border-[#E8E5DF] bg-[#F8F7F3] p-5">
-                  <p className="text-sm font-bold text-[#20201E]">{m.name}</p>
-                  <p className="tabular-nums mt-1 text-xs text-[#686963]">Paid ₹{m.paid}</p>
-                  <p className="tabular-nums text-xs text-[#686963]">Share ₹{share}</p>
-                  <p
-                    className={`tabular-nums mt-3 text-sm font-bold ${
-                      m.net > 0 ? "text-[#166534]" : m.net < 0 ? "text-[#8F233F]" : "text-[#686963]"
-                    }`}
-                  >
-                    {m.net > 0
-                      ? `Receives ₹${m.net}`
-                      : m.net < 0
-                        ? `Owes ₹${Math.abs(m.net)}`
-                        : "Settled"}
-                  </p>
-                </div>
-              ))}
+          <div className="mt-10 grid gap-6 md:grid-cols-12">
+            <div className="rounded-2xl border border-[#E9E2D8] bg-[#F7F3ED]/60 p-7 md:col-span-7">
+              <Wallet className="h-5 w-5 text-[#681D32]" />
+              <h3 className="mt-4 text-lg font-bold text-[#24211F]">
+                Personal Wallet, Daily Expenses &amp; Monthly Budgets
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#77716B]">
+                Track pocket money, part-time income, and daily UPI or cash spending with
+                integer-paise precision and clear monthly budget limits.
+              </p>
             </div>
-
-            <div className="rounded-2xl bg-[#E8F1EA] p-6 lg:col-span-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#20201E]/60">
-                Minimal Settlement
+            <div className="rounded-2xl border border-[#E9E2D8] bg-[#F7F3ED]/60 p-7 md:col-span-5">
+              <PiggyBank className="h-5 w-5 text-[#B89452]" />
+              <h3 className="mt-4 text-lg font-bold text-[#24211F]">Budget Discipline</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#77716B]">
+                Monitor remaining monthly budget and category-wise spending in real time.
               </p>
-              <p className="tabular-nums mt-2 text-lg font-bold text-[#20201E]">
-                Total Bill: ₹{total}
+            </div>
+            <div className="rounded-2xl border border-[#E9E2D8] bg-[#F7F3ED]/60 p-7 md:col-span-5">
+              <Users className="h-5 w-5 text-[#681D32]" />
+              <h3 className="mt-4 text-lg font-bold text-[#24211F]">
+                Shared Groups &amp; Multiple Payers
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#77716B]">
+                Invite friends via email or WhatsApp and split bills equally, by exact amounts,
+                percentages, or shares.
               </p>
-              <p className="mt-2 text-sm text-[#20201E]/80">
-                Meet pays <strong className="tabular-nums text-[#8F233F]">₹{Math.abs(meetNet)}</strong>{" "}
-                to Daksh
-                {rahulNet < 0 ? ` and ₹${Math.abs(rahulNet)} to Daksh` : ""}.
+            </div>
+            <div className="rounded-2xl border border-[#E9E2D8] bg-[#F7F3ED]/60 p-7 md:col-span-7">
+              <div className="flex items-center gap-3">
+                <BarChart3 className="h-5 w-5 text-[#681D32]" />
+                <FileSpreadsheet className="h-5 w-5 text-[#B89452]" />
+              </div>
+              <h3 className="mt-4 text-lg font-bold text-[#24211F]">
+                Automatic Settlements &amp; A4 PDF Reports
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#77716B]">
+                Know exactly who owes whom, confirm settlements, and export weekly, monthly, or
+                yearly CSV and A4 PDF statements.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Asymmetric Bento Platform Grid */}
-      <section id="bento" className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
-        <div className="grid gap-6 md:grid-cols-3">
-          <div className="rounded-2xl border border-[#E8E5DF] bg-[#FFFFFF] p-7 md:col-span-2">
-            <Wallet className="h-6 w-6 text-[#8F233F]" />
-            <h3 className="mt-4 text-xl font-bold text-[#20201E]">
-              Personal Wallet &amp; Integer-Paise Precision
-            </h3>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#686963]">
-              Every rupee is stored as integer paise in MongoDB with idempotency protection,
-              ensuring your pocket money, UPI expenses, and edits never suffer from floating-point
-              drift.
-            </p>
+      {/* Group Splitting Showcase */}
+      <section id="group-splits" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="rounded-2xl border border-[#E9E2D8] bg-[#FFFFFF] p-6 sm:p-10">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E9E2D8] pb-5">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#B89452]">
+                Group Splitting Showcase
+              </p>
+              <h2 className="font-editorial mt-1 text-3xl font-bold text-[#24211F]">
+                Goa Trip — ₹300
+              </h2>
+            </div>
+            <span className="rounded-lg border border-[#E9E2D8] bg-[#F7F3ED] px-3.5 py-1.5 text-xs font-semibold text-[#681D32]">
+              Equal Share: ₹100 each
+            </span>
           </div>
-          <div className="rounded-2xl border border-[#E8E5DF] bg-[#FFFFFF] p-7">
-            <FileSpreadsheet className="h-6 w-6 text-[#C6A15B]" />
-            <h3 className="mt-4 text-xl font-bold text-[#20201E]">CSV &amp; A4 PDF Reports</h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#686963]">
-              Weekly Monday–Sunday, monthly, yearly, and custom date range exports.
-            </p>
+
+          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+            <div className="rounded-xl border border-[#E9E2D8] bg-[#F7F3ED]/60 p-5">
+              <p className="text-sm font-bold text-[#24211F]">Daksh</p>
+              <p className="tabular-nums mt-1 text-xs text-[#77716B]">Paid ₹200</p>
+              <p className="tabular-nums mt-3 text-sm font-bold text-[#166534]">Receives ₹100</p>
+            </div>
+            <div className="rounded-xl border border-[#E9E2D8] bg-[#F7F3ED]/60 p-5">
+              <p className="text-sm font-bold text-[#24211F]">Rahul</p>
+              <p className="tabular-nums mt-1 text-xs text-[#77716B]">Paid ₹100</p>
+              <p className="tabular-nums mt-3 text-sm font-bold text-[#77716B]">Owes ₹0</p>
+            </div>
+            <div className="rounded-xl border border-[#E9E2D8] bg-[#F7F3ED]/60 p-5">
+              <p className="text-sm font-bold text-[#24211F]">Meet</p>
+              <p className="tabular-nums mt-1 text-xs text-[#77716B]">Paid ₹0</p>
+              <p className="tabular-nums mt-3 text-sm font-bold text-[#681D32]">Owes ₹100</p>
+            </div>
+          </div>
+
+          <div className="mt-6 flex items-center justify-center gap-3 rounded-xl border border-[#B89452]/40 bg-[#421321] px-5 py-3.5 text-sm font-semibold text-white">
+            <span>Meet</span>
+            <ArrowRight className="h-4 w-4 text-[#D9C18B]" />
+            <span className="tabular-nums rounded bg-white/10 px-2.5 py-0.5 text-[#D9C18B]">
+              ₹100
+            </span>
+            <ArrowRight className="h-4 w-4 text-[#D9C18B]" />
+            <span>Daksh</span>
           </div>
         </div>
       </section>
 
       {/* Security */}
-      <section id="security" className="border-y border-[#E8E5DF] bg-[#FFFFFF] py-12">
+      <section id="security" className="border-y border-[#E9E2D8] bg-[#FFFFFF] py-12">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <ShieldCheck className="h-6 w-6 text-[#8F233F]" />
+            <ShieldCheck className="h-6 w-6 text-[#681D32]" />
             <div>
-              <h3 className="text-base font-bold text-[#20201E]">
-                Your financial data deserves protection.
+              <h3 className="text-base font-bold text-[#24211F]">
+                Private financial records, protected by design
               </h3>
-              <p className="text-xs text-[#686963]">
+              <p className="text-xs text-[#77716B]">
                 Argon2id password hashing, HttpOnly refresh sessions, and strict user-level data
                 isolation.
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#20201E]">
-            <Lock className="h-4 w-4 text-[#8F233F]" />
-            Private by architecture
+          <div className="flex items-center gap-2 text-xs font-semibold text-[#681D32]">
+            <Lock className="h-4 w-4 text-[#B89452]" />
+            User &amp; Group Access Control
           </div>
         </div>
       </section>
 
       {/* FAQ */}
       <section id="faq" className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <h2 className="text-2xl font-bold text-[#20201E]">Frequently Asked Questions</h2>
-        <div className="mt-6 divide-y divide-[#E8E5DF] border-y border-[#E8E5DF]">
+        <h2 className="font-editorial text-center text-3xl font-bold text-[#24211F]">
+          Frequently Asked Questions
+        </h2>
+        <div className="mt-8 divide-y divide-[#E9E2D8] border-y border-[#E9E2D8]">
           {FAQS.map((faq, idx) => {
             const open = openFaq === idx;
             return (
@@ -354,35 +386,51 @@ export function LandingPage({ isAuthenticated }: { isAuthenticated: boolean }) {
                   type="button"
                   onClick={() => setOpenFaq(open ? null : idx)}
                   aria-expanded={open}
-                  className="flex w-full items-center justify-between py-4 text-left text-sm font-semibold text-[#20201E]"
+                  className="flex w-full items-center justify-between py-4 text-left text-sm font-semibold text-[#24211F]"
                 >
                   <span>{faq.q}</span>
                   <ChevronDown
-                    className={`h-4 w-4 text-[#686963] transition ${open ? "rotate-180" : ""}`}
+                    className={`h-4 w-4 text-[#77716B] transition ${open ? "rotate-180" : ""}`}
                   />
                 </button>
-                {open && <p className="pb-4 text-sm text-[#686963]">{faq.a}</p>}
+                {open && <p className="pb-4 text-sm text-[#77716B]">{faq.a}</p>}
               </div>
             );
           })}
         </div>
       </section>
 
+      {/* Final CTA */}
+      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
+        <div className="rounded-2xl border border-[#B89452]/30 bg-[#421321] px-6 py-14 text-center text-white sm:px-12">
+          <h2 className="font-editorial text-3xl font-bold sm:text-4xl">
+            Bring every rupee into focus.
+          </h2>
+          <p className="mx-auto mt-3 max-w-lg text-sm text-[#D9C18B]">
+            Your Money. Your Hisab. Your Control.
+          </p>
+          <Link
+            to="/signup"
+            className="mt-7 inline-flex items-center gap-2 rounded-lg border border-[#D9C18B]/50 bg-[#681D32] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#521627]"
+          >
+            Start Your HisabSetu Journey
+            <ArrowRight className="h-4 w-4 text-[#D9C18B]" />
+          </Link>
+        </div>
+      </section>
+
       {/* Footer */}
-      <footer className="border-t border-[#E8E5DF] bg-[#FFFFFF] py-10">
-        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 text-xs text-[#686963] sm:flex-row sm:px-6 lg:px-8">
+      <footer className="border-t border-[#E9E2D8] bg-[#FFFFFF] py-10">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 px-4 text-xs text-[#77716B] sm:flex-row sm:px-6 lg:px-8">
           <HisabSetuLogo height={28} />
           <div className="flex flex-wrap justify-center gap-6 font-medium">
-            <a href="#simulator" className="hover:text-[#20201E]">
-              Live Demo
+            <a href="#features" className="hover:text-[#24211F]">
+              Features
             </a>
-            <a href="#bento" className="hover:text-[#20201E]">
-              Platform
-            </a>
-            <a href="#security" className="hover:text-[#20201E]">
+            <a href="#security" className="hover:text-[#24211F]">
               Security
             </a>
-            <a href="#faq" className="hover:text-[#20201E]">
+            <a href="#faq" className="hover:text-[#24211F]">
               FAQ
             </a>
           </div>

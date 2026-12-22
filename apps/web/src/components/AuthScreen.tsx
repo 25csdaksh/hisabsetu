@@ -64,8 +64,32 @@ export function AuthScreen({ initialMode = "login", onAuthenticated }: AuthScree
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F8F6F2] px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-[#DED8D0] bg-[#FFFFFF] p-8 shadow-sm">
+    <div className="grid min-h-screen bg-[#F7F3ED] lg:grid-cols-12">
+      {/* Left Royal Burgundy Brand Panel */}
+      <div className="hidden flex-col justify-between bg-[#421321] p-12 text-white lg:col-span-5 lg:flex">
+        <Link to="/">
+          <HisabSetuLogo height={42} />
+        </Link>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#D9C18B]">
+            Royal Indian Fintech
+          </p>
+          <h2 className="font-editorial mt-3 text-4xl font-bold leading-tight">
+            Every Rupee.
+            <br />
+            Accounted For.
+          </h2>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/75">
+            Track your personal wallet, control monthly budgets, and settle shared group bills with
+            precision.
+          </p>
+        </div>
+        <p className="text-xs text-[#D9C18B]/80">Your Money. Your Hisab. Your Control.</p>
+      </div>
+
+      {/* Right Authentication Form */}
+      <div className="flex items-center justify-center px-4 py-12 lg:col-span-7">
+        <div className="w-full max-w-md rounded-2xl border border-[#E9E2D8] bg-[#FFFFFF] p-8 shadow-sm">
         <div className="mb-6 flex items-center justify-between">
           <Link to="/" className="flex items-center">
             <HisabSetuLogo height={42} />
@@ -174,11 +198,12 @@ export function AuthScreen({ initialMode = "login", onAuthenticated }: AuthScree
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-[#800020] py-2.5 text-sm font-semibold text-white transition hover:bg-[#600018] disabled:opacity-50"
+            className="w-full rounded-lg border border-[#B89452]/40 bg-[#681D32] py-2.5 text-sm font-semibold text-white transition hover:bg-[#421321] disabled:opacity-50"
           >
             {loading ? "Please wait..." : mode === "login" ? "Sign In" : "Create Account"}
           </button>
         </form>
+        </div>
       </div>
     </div>
   );

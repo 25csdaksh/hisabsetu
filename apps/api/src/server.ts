@@ -3,6 +3,16 @@ import { env } from "./config/env.js";
 
 const app = createApp();
 
-app.listen(env.PORT, () => {
-  console.log(`PocketWise API listening on http://localhost:${env.PORT} (${env.NODE_ENV})`);
+const server = app.listen(env.PORT, "0.0.0.0", () => {
+  console.log(`HisabSetu API listening on http://0.0.0.0:${env.PORT} (${env.NODE_ENV})`);
 });
+
+function shutdown(signal: string) {
+  console.log(`Received ${signal}, shutting down gracefully...`);
+  server.close(() => {
+    process.exit(0);
+  });
+}
+
+process.on("SIGTERM", () => shutdown("SIGTERM"));
+process.on("SIGINT", () => shutdown("SIGINT"));

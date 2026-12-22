@@ -146,7 +146,7 @@ export function AuthScreen({ initialMode = "login", onAuthenticated }: AuthScree
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Daksh Patel"
+                placeholder="Enter your full name"
                 className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#059669] focus:outline-none"
               />
             </div>
@@ -159,7 +159,7 @@ export function AuthScreen({ initialMode = "login", onAuthenticated }: AuthScree
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              placeholder="Enter your email address"
               className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-[#059669] focus:outline-none"
             />
           </div>

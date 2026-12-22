@@ -94,7 +94,7 @@ export function SettlementsPage() {
                     <button
                       type="button"
                       onClick={() => void handleConfirm(s.groupId, s.id)}
-                      className="rounded-lg bg-[#059669] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#064E3B]"
+                      className="rounded-lg bg-[#8F233F] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#731c33]"
                     >
                       Confirm
                     </button>

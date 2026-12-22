@@ -101,7 +101,7 @@ export function BudgetsPage({ refreshKey }: { refreshKey: number }) {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-[#800020] px-5 py-2 text-sm font-semibold text-white hover:bg-[#600018] disabled:opacity-50"
+              className="rounded-lg bg-[#8F233F] px-5 py-2 text-sm font-semibold text-white hover:bg-[#731c33] disabled:opacity-50"
             >
               {saving ? "Saving..." : "Save Budget"}
             </button>
@@ -117,7 +117,7 @@ export function BudgetsPage({ refreshKey }: { refreshKey: number }) {
               </div>
               <div className="h-3 w-full overflow-hidden rounded-full bg-slate-100">
                 <div
-                  className={`h-full rounded-full ${overspent ? "bg-rose-600" : "bg-[#800020]"}`}
+                  className={`h-full rounded-full ${overspent ? "bg-rose-600" : "bg-[#8F233F]"}`}
                   style={{ width: `${pct}%` }}
                 />
               </div>

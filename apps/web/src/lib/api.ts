@@ -59,14 +59,19 @@ export async function apiRequest<T>(
   }
 
   let res: Response;
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
   try {
     res = await fetch(`${API_V1}${path}`, {
       ...options,
       headers,
       credentials: "include",
+      signal: options.signal ?? controller.signal,
     });
   } catch {
     throw new Error("Unable to reach HisabSetu API server. Please ensure the backend is running.");
+  } finally {
+    clearTimeout(timeoutId);
   }
 
   if (res.status === 401 && retryOnAuth && !path.startsWith("/auth/")) {

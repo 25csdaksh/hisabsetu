@@ -1,3 +1,5 @@
+import crypto from "node:crypto";
+import compression from "compression";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
@@ -13,6 +15,12 @@ import { walletRouter } from "./routes/wallet.routes.js";
 export function createApp() {
   const app = express();
 
+  app.use(compression());
+  app.use((req, res, next) => {
+    const requestId = (req.headers["x-request-id"] as string | undefined) ?? crypto.randomUUID();
+    res.setHeader("X-Request-Id", requestId);
+    next();
+  });
   app.use(helmet());
   const allowedOrigins = env.CORS_ORIGIN.split(",").map((o) => o.trim());
   app.use(

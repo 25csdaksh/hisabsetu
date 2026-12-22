@@ -1,19 +1,20 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { X } from "lucide-react";
 import { AuthScreen, type AuthUser } from "./components/AuthScreen.js";
 import { Layout } from "./components/Layout.js";
 import { apiRequest, setAccessToken, setOnUnauthorized, tryRefreshToken } from "./lib/api.js";
-import { BudgetsPage } from "./pages/BudgetsPage.js";
-import { GroupDetailPage } from "./pages/GroupDetailPage.js";
-import { GroupsPage } from "./pages/GroupsPage.js";
-import { JoinGroupPage } from "./pages/JoinGroupPage.js";
-import { LandingPage } from "./pages/LandingPage.js";
-import { OverviewPage } from "./pages/OverviewPage.js";
-import { ReportsPage } from "./pages/ReportsPage.js";
-import { SettingsPage } from "./pages/SettingsPage.js";
-import { SettlementsPage } from "./pages/SettlementsPage.js";
-import { TransactionsPage } from "./pages/TransactionsPage.js";
+
+const BudgetsPage = lazy(() => import("./pages/BudgetsPage.js").then((m) => ({ default: m.BudgetsPage })));
+const GroupDetailPage = lazy(() => import("./pages/GroupDetailPage.js").then((m) => ({ default: m.GroupDetailPage })));
+const GroupsPage = lazy(() => import("./pages/GroupsPage.js").then((m) => ({ default: m.GroupsPage })));
+const JoinGroupPage = lazy(() => import("./pages/JoinGroupPage.js").then((m) => ({ default: m.JoinGroupPage })));
+const LandingPage = lazy(() => import("./pages/LandingPage.js").then((m) => ({ default: m.LandingPage })));
+const OverviewPage = lazy(() => import("./pages/OverviewPage.js").then((m) => ({ default: m.OverviewPage })));
+const ReportsPage = lazy(() => import("./pages/ReportsPage.js").then((m) => ({ default: m.ReportsPage })));
+const SettingsPage = lazy(() => import("./pages/SettingsPage.js").then((m) => ({ default: m.SettingsPage })));
+const SettlementsPage = lazy(() => import("./pages/SettlementsPage.js").then((m) => ({ default: m.SettlementsPage })));
+const TransactionsPage = lazy(() => import("./pages/TransactionsPage.js").then((m) => ({ default: m.TransactionsPage })));
 
 interface Category {
   id: string;
@@ -157,7 +158,14 @@ export default function App() {
 
   return (
     <>
-      <Routes>
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center bg-[#F7F3ED]">
+            <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#681D32] border-t-transparent" />
+          </div>
+        }
+      >
+        <Routes>
         <Route path="/" element={<LandingPage isAuthenticated={Boolean(user)} />} />
         <Route path="/join/:token" element={<JoinGroupPage isAuthenticated={Boolean(user)} />} />
         <Route
@@ -373,7 +381,8 @@ export default function App() {
           }
         />
         <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+        </Routes>
+      </Suspense>
 
       {modal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">

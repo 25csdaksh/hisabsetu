@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { X } from "lucide-react";
 import { AuthScreen, type AuthUser } from "./components/AuthScreen.js";
 import { Layout } from "./components/Layout.js";
+import { VaultLogin } from "./components/VaultLogin.js";
 import { apiRequest, setAccessToken, setOnUnauthorized, tryRefreshToken } from "./lib/api.js";
 
 const BudgetsPage = lazy(() => import("./pages/BudgetsPage.js").then((m) => ({ default: m.BudgetsPage })));
@@ -174,7 +175,7 @@ export default function App() {
             user ? (
               <Navigate to="/app/dashboard" replace />
             ) : (
-              <AuthScreen initialMode="login" onAuthenticated={setUser} />
+              <VaultLogin onAuthenticated={handleAuthenticated} />
             )
           }
         />
@@ -184,7 +185,7 @@ export default function App() {
             user ? (
               <Navigate to="/app/dashboard" replace />
             ) : (
-              <AuthScreen initialMode="register" onAuthenticated={setUser} />
+              <AuthScreen initialMode="register" onAuthenticated={handleAuthenticated} />
             )
           }
         />

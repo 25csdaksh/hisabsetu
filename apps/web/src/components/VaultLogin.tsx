@@ -53,7 +53,7 @@ export function VaultLogin({ onAuthenticated }: { onAuthenticated: (user: AuthUs
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center overflow-x-hidden bg-[#1D0910] px-4 py-10 text-[#F5EBDD]">
+    <div className="flex min-h-screen flex-col items-center justify-center overflow-x-hidden bg-[#421321] px-4 py-10 text-[#F5EBDD]">
       {/* Top Bar */}
       <div className="mb-6 flex w-full max-w-xl items-center justify-between text-xs text-[#CDBBA5]">
         <Link to="/" className="hover:text-[#D4AF65]">
@@ -78,9 +78,9 @@ export function VaultLogin({ onAuthenticated }: { onAuthenticated: (user: AuthUs
           <p className="mt-1 text-xs text-[#D4AF65]">Entering your HisabSetu locker...</p>
         </div>
 
-        {/* 3D Hinged Vault Door */}
+        {/* 3D Hinged Vault Door (Light Cream) */}
         <div
-          className="relative z-10 rounded-2xl border-2 border-[#D4AF65] bg-gradient-to-b from-[#7B2038] via-[#531526] to-[#35101D] p-5 shadow-2xl transition-transform duration-1000 ease-in-out sm:p-7"
+          className="relative z-10 rounded-2xl border-2 border-[#B89452] bg-gradient-to-b from-[#FAF7F2] via-[#F3ECE1] to-[#E6DDD0] p-5 shadow-2xl transition-transform duration-1000 ease-in-out sm:p-7"
           style={{
             transformOrigin: "left center",
             transformStyle: "preserve-3d",
@@ -104,39 +104,39 @@ export function VaultLogin({ onAuthenticated }: { onAuthenticated: (user: AuthUs
           ))}
 
           {/* Vault Door Header + Mechanical Combination Wheel */}
-          <div className="flex items-center justify-between border-b border-[#D4AF65]/30 pb-4">
-            <HisabSetuLogo height={34} variant="light" />
+          <div className="flex items-center justify-between border-b border-[#B89452]/30 pb-4">
+            <HisabSetuLogo height={34} variant="dark" />
 
             {/* Rotating Mechanical Wheel */}
             <div
-              className="relative flex h-14 w-14 items-center justify-center rounded-full border-4 border-[#D4AF65] bg-[#270B15] shadow-inner transition-transform duration-700 ease-out"
+              className="relative flex h-14 w-14 items-center justify-center rounded-full border-4 border-[#B89452] bg-[#E6DDD0] shadow-inner transition-transform duration-700 ease-out"
               style={{ transform: wheelRotated ? "rotate(360deg)" : "rotate(0deg)" }}
             >
-              <div className="h-1 w-10 rounded-full bg-[#D4AF65]" />
-              <div className="absolute h-10 w-1 rounded-full bg-[#D4AF65]" />
-              <div className="z-10 h-4 w-4 rounded-full border border-[#F5EBDD] bg-[#7B2038]" />
+              <div className="h-1 w-10 rounded-full bg-[#B89452]" />
+              <div className="absolute h-10 w-1 rounded-full bg-[#B89452]" />
+              <div className="z-10 h-4 w-4 rounded-full border border-[#F5EBDD] bg-[#681D32]" />
             </div>
           </div>
 
           {/* Embedded Digital Control Panel (Login Form) */}
-          <div className="mt-5 rounded-xl border border-[#D4AF65]/35 bg-[#220912]/90 p-5 shadow-inner">
+          <div className="mt-5 rounded-xl border border-[#B89452]/40 bg-[#FFFFFF]/90 p-5 shadow-inner">
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <h1 className="font-editorial text-2xl font-bold text-[#F5EBDD]">Welcome Back</h1>
-                <p className="text-xs text-[#CDBBA5]">Enter credentials to unlock your locker</p>
+                <h1 className="font-editorial text-2xl font-bold text-[#24211F]">Welcome Back</h1>
+                <p className="text-xs text-[#77716B]">Enter credentials to unlock your locker</p>
               </div>
-              <Lock className="h-4 w-4 text-[#D4AF65]" />
+              <Lock className="h-4 w-4 text-[#681D32]" />
             </div>
 
             {error && (
-              <div className="mb-4 rounded-lg border border-rose-400/40 bg-rose-950/60 px-3.5 py-2.5 text-xs text-rose-200">
+              <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
                 {error}
               </div>
             )}
 
             <form onSubmit={handleUnlock} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-semibold text-[#CDBBA5]">Email Address</label>
+                <label className="block text-xs font-semibold text-[#24211F]">Email Address</label>
                 <input
                   type="email"
                   required
@@ -144,12 +144,12 @@ export function VaultLogin({ onAuthenticated }: { onAuthenticated: (user: AuthUs
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email address"
-                  className="mt-1 w-full rounded-lg border border-[#D4AF65]/30 bg-[#35101D] px-3.5 py-2.5 text-sm text-[#F5EBDD] placeholder-[#CDBBA5]/40 focus:border-[#D4AF65] focus:outline-none"
+                  className="mt-1 w-full rounded-lg border border-[#E9E2D8] bg-[#FAF7F2] px-3.5 py-2.5 text-sm text-[#24211F] placeholder-[#77716B]/60 focus:border-[#681D32] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#CDBBA5]">Password</label>
+                <label className="block text-xs font-semibold text-[#24211F]">Password</label>
                 <div className="relative mt-1">
                   <input
                     type={showPassword ? "text" : "password"}
@@ -158,12 +158,12 @@ export function VaultLogin({ onAuthenticated }: { onAuthenticated: (user: AuthUs
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full rounded-lg border border-[#D4AF65]/30 bg-[#35101D] py-2.5 pl-3.5 pr-10 text-sm text-[#F5EBDD] placeholder-[#CDBBA5]/40 focus:border-[#D4AF65] focus:outline-none"
+                    className="w-full rounded-lg border border-[#E9E2D8] bg-[#FAF7F2] py-2.5 pl-3.5 pr-10 text-sm text-[#24211F] placeholder-[#77716B]/60 focus:border-[#681D32] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    className="absolute right-3 top-2.5 text-[#CDBBA5] hover:text-[#D4AF65]"
+                    className="absolute right-3 top-2.5 text-[#77716B] hover:text-[#681D32]"
                     aria-label="Toggle password visibility"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -171,17 +171,17 @@ export function VaultLogin({ onAuthenticated }: { onAuthenticated: (user: AuthUs
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-xs text-[#CDBBA5]">
+              <div className="flex items-center justify-between text-xs text-[#77716B]">
                 <label className="flex items-center gap-2">
                   <input
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="accent-[#D4AF65]"
+                    className="accent-[#681D32]"
                   />
                   Remember me
                 </label>
-                <Link to="/signup" className="text-[#D4AF65] hover:underline">
+                <Link to="/signup" className="font-medium text-[#681D32] hover:underline">
                   Forgot password?
                 </Link>
               </div>
@@ -189,7 +189,7 @@ export function VaultLogin({ onAuthenticated }: { onAuthenticated: (user: AuthUs
               <button
                 type="submit"
                 disabled={isBusy}
-                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#D4AF65] bg-gradient-to-r from-[#B89452] to-[#D4AF65] py-2.5 text-sm font-bold text-[#24211F] shadow-md transition hover:brightness-105 disabled:opacity-60"
+                className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#B89452]/50 bg-[#681D32] py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-[#421321] disabled:opacity-60"
               >
                 <KeyRound className="h-4 w-4" />
                 {stage === "authenticating"

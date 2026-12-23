@@ -1,10 +1,12 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { X } from "lucide-react";
-import { AuthScreen, type AuthUser } from "./components/AuthScreen.js";
 import { Layout } from "./components/Layout.js";
-import { VaultLogin } from "./components/VaultLogin.js";
+import type { AuthUser } from "./components/AuthScreen.js";
 import { apiRequest, setAccessToken, setOnUnauthorized, tryRefreshToken } from "./lib/api.js";
+
+const AuthScreen = lazy(() => import("./components/AuthScreen.js").then((m) => ({ default: m.AuthScreen })));
+const VaultLogin = lazy(() => import("./components/VaultLogin.js").then((m) => ({ default: m.VaultLogin })));
 
 const BudgetsPage = lazy(() => import("./pages/BudgetsPage.js").then((m) => ({ default: m.BudgetsPage })));
 const GroupDetailPage = lazy(() => import("./pages/GroupDetailPage.js").then((m) => ({ default: m.GroupDetailPage })));

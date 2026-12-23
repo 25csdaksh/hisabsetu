@@ -180,44 +180,74 @@ export async function listUserGroups(userId: string) {
     orderBy: { joinedAt: "desc" },
   });
 
+  const groupIds = memberships.map((m) => m.groupId);
+  const [allExpenses, allSettlements, pendingInvitations] = await Promise.all([
+    groupIds.length > 0
+      ? prisma.groupExpense.findMany({
+          where: { groupId: { in: groupIds } },
+          include: { payments: true, splits: true },
+        })
+      : Promise.resolve([]),
+    groupIds.length > 0
+      ? prisma.settlement.findMany({
+          where: {
+            groupId: { in: groupIds },
+            status: { in: [SettlementStatus.PENDING, SettlementStatus.CONFIRMED] },
+          },
+        })
+      : Promise.resolve([]),
+    prisma.groupInvitation.findMany({
+      where: {
+        status: InvitationStatus.PENDING,
+        expiresAt: { gt: new Date() },
+        OR: [{ inviteeId: userId }, { invitee: { id: userId } }],
+      },
+      include: {
+        group: { select: { id: true, name: true } },
+        invitedBy: { select: { name: true, email: true } },
+      },
+    }),
+  ]);
+
   let totalGroupExpenses = 0;
   let youOwe = 0;
   let youAreOwed = 0;
 
-  const groups = await Promise.all(
-    memberships.map(async (m) => {
-      const totalSpending = m.group.expenses.reduce((sum, e) => sum + e.totalAmount, 0);
-      totalGroupExpenses += totalSpending;
-      const { netPaise } = await computeGroupBalances(m.groupId);
-      const myNetBalance = netPaise[userId] ?? 0;
-      if (myNetBalance < 0) youOwe += Math.abs(myNetBalance);
-      else if (myNetBalance > 0) youAreOwed += myNetBalance;
+  const groups = memberships.map((m) => {
+    const totalSpending = m.group.expenses.reduce((sum, e) => sum + e.totalAmount, 0);
+    totalGroupExpenses += totalSpending;
 
-      return {
-        id: m.group.id,
-        name: m.group.name,
-        description: m.group.description,
-        currency: m.group.currency,
-        role: m.role,
-        memberCount: m.group._count.members,
-        expenseCount: m.group._count.expenses,
-        totalSpending,
-        myNetBalance,
-        lastActivityAt: m.group.expenses[0]?.occurredAt ?? m.group.updatedAt,
-      };
-    })
-  );
+    let myNetBalance = 0;
+    for (const exp of allExpenses) {
+      if (exp.groupId !== m.groupId) continue;
+      for (const p of exp.payments) {
+        if (p.userId === userId) myNetBalance += p.amountPaid;
+      }
+      for (const s of exp.splits) {
+        if (s.userId === userId) myNetBalance -= s.amountOwed;
+      }
+    }
+    for (const st of allSettlements) {
+      if (st.groupId !== m.groupId) continue;
+      if (st.fromUserId === userId) myNetBalance += st.amount;
+      if (st.toUserId === userId) myNetBalance -= st.amount;
+    }
 
-  const pendingInvitations = await prisma.groupInvitation.findMany({
-    where: {
-      status: InvitationStatus.PENDING,
-      expiresAt: { gt: new Date() },
-      OR: [{ inviteeId: userId }, { invitee: { id: userId } }],
-    },
-    include: {
-      group: { select: { id: true, name: true } },
-      invitedBy: { select: { name: true, email: true } },
-    },
+    if (myNetBalance < 0) youOwe += Math.abs(myNetBalance);
+    else if (myNetBalance > 0) youAreOwed += myNetBalance;
+
+    return {
+      id: m.group.id,
+      name: m.group.name,
+      description: m.group.description,
+      currency: m.group.currency,
+      role: m.role,
+      memberCount: m.group._count.members,
+      expenseCount: m.group._count.expenses,
+      totalSpending,
+      myNetBalance,
+      lastActivityAt: m.group.expenses[0]?.occurredAt ?? m.group.updatedAt,
+    };
   });
 
   return {

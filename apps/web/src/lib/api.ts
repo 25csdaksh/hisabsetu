@@ -5,7 +5,17 @@ let inMemoryAccessToken: string | null = null;
 let onUnauthorizedCallback: (() => void) | null = null;
 let refreshPromise: Promise<boolean> | null = null;
 
+const getCache = new Map<string, { data: unknown; expiresAt: number }>();
+const GET_CACHE_TTL_MS = 30 * 1000;
+
+export function clearApiCache() {
+  getCache.clear();
+}
+
 export function setAccessToken(token: string | null) {
+  if (token !== inMemoryAccessToken) {
+    getCache.clear();
+  }
   inMemoryAccessToken = token;
 }
 
@@ -58,6 +68,16 @@ export async function apiRequest<T>(
     headers.set("Authorization", `Bearer ${inMemoryAccessToken}`);
   }
 
+  const method = (options.method ?? "GET").toUpperCase();
+  if (method !== "GET") {
+    getCache.clear();
+  } else if (inMemoryAccessToken) {
+    const cached = getCache.get(path);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data as T;
+    }
+  }
+
   let res: Response;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), 30000);
@@ -98,6 +118,10 @@ export async function apiRequest<T>(
       ? Object.values(json.error.details).flat().find(Boolean)
       : undefined;
     throw new Error(detailMsg ?? json.error?.message ?? `Request failed (${res.status})`);
+  }
+
+  if (method === "GET" && inMemoryAccessToken && !path.startsWith("/auth/")) {
+    getCache.set(path, { data: json.data, expiresAt: Date.now() + GET_CACHE_TTL_MS });
   }
 
   return json.data as T;

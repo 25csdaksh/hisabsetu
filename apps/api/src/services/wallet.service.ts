@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { PaymentMethod, Prisma, prisma, TransactionType } from "@pocketwise/database";
 import type {
   CreateExpenseInput,
@@ -168,7 +169,7 @@ export async function recordIncome(userId: string, input: CreateIncomeInput) {
         source: input.source,
         description: input.description ?? null,
         notes: input.notes ?? null,
-        idempotencyKey: input.idempotencyKey ?? null,
+        idempotencyKey: input.idempotencyKey ?? crypto.randomUUID(),
         occurredAt: input.occurredAt ? new Date(input.occurredAt) : new Date(),
       },
       include: { category: true },
@@ -222,7 +223,7 @@ export async function recordExpense(userId: string, input: CreateExpenseInput) {
         paymentMethod: input.paymentMethod as PaymentMethod,
         description: input.description,
         notes: input.notes ?? null,
-        idempotencyKey: input.idempotencyKey ?? null,
+        idempotencyKey: input.idempotencyKey ?? crypto.randomUUID(),
         occurredAt: input.occurredAt ? new Date(input.occurredAt) : new Date(),
       },
       include: { category: true },

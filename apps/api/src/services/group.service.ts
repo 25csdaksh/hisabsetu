@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { computeSettlements } from "@pocketwise/calculations";
 import {
   EmailDeliveryStatus,
@@ -542,7 +543,7 @@ export async function addGroupExpense(
         notes: input.notes ?? null,
         totalAmount: input.totalAmount,
         splitType: input.splitType as SplitType,
-        idempotencyKey: input.idempotencyKey ?? null,
+        idempotencyKey: input.idempotencyKey ?? crypto.randomUUID(),
         occurredAt: input.occurredAt ? new Date(input.occurredAt) : new Date(),
         payments: {
           create: input.payments.map((p) => ({
@@ -603,7 +604,7 @@ export async function recordSettlement(
         toUserId: input.toUserId,
         amount: input.amount,
         status: SettlementStatus.PENDING,
-        idempotencyKey: input.idempotencyKey ?? null,
+        idempotencyKey: input.idempotencyKey ?? crypto.randomUUID(),
       },
     });
 

@@ -14,6 +14,7 @@ const gmailTransporter =
         connectionTimeout: 8000,
         greetingTimeout: 8000,
         socketTimeout: 10000,
+        localAddress: "0.0.0.0",
       })
     : null;
 
